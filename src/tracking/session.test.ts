@@ -5,10 +5,10 @@ import { snapshot } from "./monitor";
 import { simulate } from "./simulator";
 
 test("ランク境界", () => {
-  expect([0, 39, 40, 59, 60, 74, 75, 89, 90, 100].map(grade)).toEqual([..."DDCCBBAASS"]);
+  expect([0, 44, 45, 64, 65, 79, 80, 94, 95, 100].map(grade)).toEqual([..."DDCCBBAASS"]);
 });
 
-test("5秒ごとに瞬き・50cm → Sランク（90点以上）", () => {
+test("5秒ごとに瞬き・50cm → Aランク", () => {
   const session = new Session();
   for (let ms = 0; ms <= 60000; ms += 100) {
     session.sample(ms, 50, ms % 5000 === 200 ? 0.8 : 0);
@@ -16,8 +16,8 @@ test("5秒ごとに瞬き・50cm → Sランク（90点以上）", () => {
   }
   const res = session.result();
   expect(res).not.toBeNull();
-  expect(res!.rank).toBe("S");
-  expect(res!.points).toBeGreaterThanOrEqual(90);
+  expect(res!.rank).toBe("A");
+  expect(res!.points).toBe(94);
   expect(res!.points).toBe(100 - res!.strain);
   expect(res!.average).toBe(50);
   expect(res!.percent).toBe(100);
@@ -25,13 +25,13 @@ test("5秒ごとに瞬き・50cm → Sランク（90点以上）", () => {
   expect(res!.blinks).toBe(12);
 });
 
-test("瞬きなし・30cm → Dランク（40点未満）", () => {
+test("瞬きなし・30cm → Dランク（45点未満）", () => {
   const near = new Session();
   for (let ms = 0; ms <= 60000; ms += 100) near.sample(ms, 30, 0);
   const res = near.result();
   expect(res).not.toBeNull();
   expect(res!.rank).toBe("D");
-  expect(res!.points).toBeLessThan(40);
+  expect(res!.points).toBeLessThan(45);
   expect(res!.strain).toBeGreaterThan(60);
   expect(res!.average).toBe(30);
   expect(res!.percent).toBe(0);
@@ -53,6 +53,7 @@ test("良好 ＞ 一般的な作業 ＞ 複合悪化 の順に得点が高くな
   const typical = run(45, 8500); // 約7回/分・45cm
   const bad = run(34, 15000); // 4回/分・34cm
 
+  expect(good.rank).toBe("S");
   expect(good.points).toBeGreaterThan(typical.points);
   expect(typical.points).toBeGreaterThan(bad.points);
 });
@@ -113,4 +114,31 @@ test("プレビュー信号で 近すぎ警告・乾き・瞬き のすべてが
   expect([...moods].sort()).toEqual(["calm", "dry", "happy", "near"]);
   expect(s.blinks).toBe(10);
   expect(s.result()).toBeNull();
+});
+
+test("ミーアキャットは閉眼中だけ目を閉じ、顔が見えないときは開く", () => {
+  const session = new Session();
+  session.sample(0, 50, 0);
+  expect(snapshot(session, true, false).eyesClosed).toBe(false);
+  session.sample(50, 50, 0.85);
+  expect(snapshot(session, true, false).eyesClosed).toBe(true);
+  expect(snapshot(session, false, false).eyesClosed).toBe(false);
+  session.sample(180, 50, 0.04);
+  expect(snapshot(session, true, false).eyesClosed).toBe(false);
+  expect(session.blinks).toBe(1);
+});
+
+test("50cmで毎分16回と20回の均等な瞬きはどちらもSランク", () => {
+  function measure(interval: number) {
+    const session = new Session();
+    for (let ms = 0; ms <= 60000; ms += 50) {
+      session.sample(ms, 50, ms >= 200 && (ms - 200) % interval < 100 ? 0.85 : 0);
+    }
+    return session.result()!;
+  }
+  const sixteen = measure(3750);
+  const twenty = measure(3000);
+  expect(sixteen).toMatchObject({ blinks: 16, rank: "S", points: 97 });
+  expect(twenty).toMatchObject({ blinks: 20, rank: "S" });
+  expect(twenty.points).toBe(sixteen.points);
 });

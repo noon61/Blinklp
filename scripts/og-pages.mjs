@@ -32,7 +32,7 @@ const ranks = {
 for (const id of ["blink", "S", "A", "B", "C", "D"]) {
   const file = id === "blink" ? "index.html" : `rank-${id}.html`;
   const rankMeta = id === "blink"
-    ? { title: "Bl!nk｜あなたの目の使い方、何ランク？", description: "コードを読みながら、瞬きと画面との距離を60秒でチェック。" }
+    ? { title: "Bl!nk｜あなたの目の使い方、何ランク？", description: "コードクイズや「！」探しを楽しみながら、瞬きと画面との距離を60秒でチェック。" }
     : ranks[id];
 
   let html = template

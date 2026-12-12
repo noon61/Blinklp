@@ -32,7 +32,7 @@ export interface SessionResult {
 }
 
 export function grade(points: number): Rank {
-  return points >= 90 ? "S" : points >= 75 ? "A" : points >= 60 ? "B" : points >= 40 ? "C" : "D";
+  return points >= 95 ? "S" : points >= 80 ? "A" : points >= 65 ? "B" : points >= 45 ? "C" : "D";
 }
 
 export class Session {

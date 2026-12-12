@@ -1,5 +1,5 @@
 // 同じレイアウトを端末内の保存用PNGと公開リンク用PNGで使用する。
-export function drawCard(ctx, images, result) {
+export function drawCard(ctx, images, result, scoreLabel = "") {
   const [character, eye, ruler] = images;
   const ink = "#2c283c";
   const purple = "#7556bd";
@@ -40,6 +40,6 @@ export function drawCard(ctx, images, result) {
     text(result ? "あなたも試してみよう" : "何ランク？", 514, 351, 52);
   }
   box(86, 484, 1028, 2, 1, "#eeeaf5");
-  text("目の使い方を60秒でチェック", 86, 556, 30);
+  text(scoreLabel || "目の使い方を60秒でチェック", 86, 556, 30);
   text("Bl!nk", 1012, 557, 38);
 }

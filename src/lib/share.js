@@ -9,13 +9,16 @@ export function parseResult(key) {
   return result.points <= 100 && resultKey(result) === key ? result : null;
 }
 
-export function xIntent(result, origin) {
+export function resultUrl(result, origin) {
   const site = new URL(origin);
   const publicOrigin = site.protocol === "https:" ? site.origin : "https://blinklp.vercel.app";
-  const link = new URL("/share/" + resultKey(result), publicOrigin);
+  return new URL("/share/" + resultKey(result), publicOrigin).href;
+}
+
+export function xIntent(result, origin) {
   const params = new URLSearchParams({
     text: `今回のBl!nkランクは${result.rank}（${result.points}点）でした！\nあなたも60秒でチェックしてみてね。 #Bl_ink`,
-    url: link.href,
+    url: resultUrl(result, origin),
   });
   return "https://twitter.com/intent/tweet?" + params;
 }

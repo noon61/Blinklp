@@ -52,7 +52,7 @@ export default function App() {
         </svg>
       </header>
       <main className="wrap">
-        <LiveDemo appLink={TESTFLIGHT_URL} />
+        <LiveDemo />
         <section id="app">
           <div className="label">MAC &amp; IPHONE</div>
           <h2>いつもの作業にも、Bl!nkを。</h2>

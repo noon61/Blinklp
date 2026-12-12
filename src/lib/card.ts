@@ -1,7 +1,7 @@
 import { drawCard } from "./draw.js";
 import type { SessionResult } from "../tracking/session";
 
-export async function renderRecordCard(canvas: HTMLCanvasElement, result: SessionResult) {
+export async function renderRecordCard(canvas: HTMLCanvasElement, result: SessionResult, scoreLabel = "") {
   const images = await Promise.all(["meerkat.png", "assets/eye.svg", "assets/ruler.svg"].map(async path => {
     const image = new Image();
     image.src = import.meta.env.BASE_URL + path;
@@ -10,5 +10,5 @@ export async function renderRecordCard(canvas: HTMLCanvasElement, result: Sessio
   }));
   canvas.width = 1200;
   canvas.height = 630;
-  drawCard(canvas.getContext("2d"), images, result);
+  drawCard(canvas.getContext("2d"), images, result, scoreLabel);
 }
