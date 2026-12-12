@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CardMaker } from "./components/CardMaker";
+import { SURVEY_URL } from "./lib/links";
 import type { SessionResult } from "./tracking/session";
 import { LiveDemo } from "./components/LiveDemo";
 import { Concept, Craft, HowItWorks, Problem } from "./components/Story";
@@ -68,6 +69,12 @@ export default function App() {
         <HowItWorks />
         <Craft />
         <CardMaker result={result} />
+        <section id="survey">
+          <div className="label">FEEDBACK</div>
+          <h2>使ってみた感想を、<br className="mobile-break" />聞かせてください。</h2>
+          <p className="lead">ブラウザの60秒チェックやTestFlight版を試して、<br />気になったところや良かったところを教えてください。</p>
+          <a className="btn" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">アンケートに答える（2〜3分） ↗</a>
+        </section>
         <section id="app">
           <img className="closing-friend" src="/assets/meerkat-stand.png" alt="" width="560" height="725" loading="lazy" />
           <div className="label">MAC・IPHONE・APPLE WATCH</div>
@@ -81,7 +88,7 @@ export default function App() {
           ) : <p className="availability">TestFlight版は準備中です</p>}
         </section>
       </main>
-      <footer><Brand /><small>P2HACKS 2026 ／ 轟創「Bl!nk」</small></footer>
+      <footer><Brand /><a className="footer-link" href={SURVEY_URL} target="_blank" rel="noopener noreferrer">アンケート</a><small>P2HACKS 2026 ／ 轟創「Bl!nk」</small></footer>
     </>
   );
 }

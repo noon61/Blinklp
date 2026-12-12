@@ -5,6 +5,7 @@ import { cameraSupported, type CameraIssue } from "../tracking/faceTracker";
 import { SESSION_MS, type SessionResult } from "../tracking/session";
 import { Meerkat } from "./Meerkat";
 import { RecordCard } from "./RecordCard";
+import { SURVEY_URL } from "../lib/links";
 
 const ISSUE_TEXT: Record<CameraIssue, string> = {
   unsupported:
@@ -77,7 +78,12 @@ export function LiveDemo({ onResult }: { onResult?(result: SessionResult): void 
               onAnswer={correct => setScore(previous => countAnswer(previous, correct))} />
           )}
           {finished && result && <RecordCard result={result} retry={start} scoreLabel={scoreText(activity, score)} />}
-          {finished && result && <a className="to-card" href="#card">なまえ入りのカードにする ↓</a>}
+          {finished && result && (
+            <p className="after-links">
+              <a href="#card">なまえ入りのカードにする ↓</a>
+              <a href={SURVEY_URL} target="_blank" rel="noopener noreferrer">感想アンケートに答える（2〜3分） ↗</a>
+            </p>
+          )}
 
           <div className={live ? "camera-offscreen" : "cam-wrap"} hidden={phase === "finished" || preview}>
             <video ref={videoRef} playsInline muted hidden={!live && !ready && phase !== "model"} />

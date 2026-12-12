@@ -409,5 +409,8 @@ figcaption { font-size: 12px; color: var(--sub); margin-top: 12px; line-height: 
 .result-toggle small { display: block; font-size: 12px; font-weight: 400; color: var(--sub); }
 .result-toggle.is-empty { cursor: default; justify-content: space-between; }
 .result-toggle .btn { flex: none; }
-.to-card { display: inline-block; margin-top: 4px; font-weight: 700; }
+.after-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; margin: 4px 0 0; font-weight: 700; }
 .maker-form > .result-toggle { display: flex; margin: 22px 0 0; padding: 12px 14px; }
+#survey .btn { padding: 16px 28px; margin-top: 8px; }
+#survey :is(h2, p) { word-break: auto-phrase; text-wrap: pretty; }
+.footer-link { display: block; margin-bottom: 8px; font-size: 14px; }
