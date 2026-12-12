@@ -1,4 +1,8 @@
+import { drawCard } from "./draw.js";
+import { parseResult, resultKey } from "./share.js";
+
 // なまえ入りカード（OGP画像）のデータ・URL・描画。
+// 60秒チェックの結果（result）があれば、瞬き・平均距離・ランクもカードに入れる。
 // 結果カード（share.js / draw.js）と同じく、ブラウザのプレビューとサーバーのOG画像で同じ関数を使う。
 
 // 色とキャラクター名はアプリ本体（MeerkatColor）と同じ並び。
@@ -33,17 +37,24 @@ function decode(value) {
   }
 }
 
-/** 例: { name: "しょうた", color: "pink" } → "pink-44GX44KH44GG44Gf" */
-export function cardKey({ name, color }) {
-  return color + "-" + encode(name);
+/**
+ * 例: { name: "しょうた", color: "pink" } → "pink-44GX44KH44GG44Gf"
+ * 結果つき: 末尾に結果カードと同じ "S-95-18-50"（ランク-点数-瞬き-平均距離）を「.」でつなぐ。
+ */
+export function cardKey({ name, color, result = /** @type {any} */ (undefined) }) {
+  return color + "-" + encode(name) + (result ? "." + resultKey(result) : "");
 }
 
 export function parseCard(key) {
-  const match = /^([a-z]+)-([A-Za-z0-9_-]{1,96})$/.exec(key);
+  const match = /^([a-z]+)-([A-Za-z0-9_-]{1,96})(?:\.([SABCD0-9-]{7,16}))?$/.exec(key);
   if (!match || !byId(match[1])) return null;
   const name = decode(match[2]);
   if (!name || cleanName(name) !== name) return null;
   const card = { name, color: match[1] };
+  if (match[3]) {
+    card.result = parseResult(match[3]);
+    if (!card.result) return null;
+  }
   return cardKey(card) === key ? card : null;
 }
 
@@ -53,18 +64,29 @@ export function cardUrl(card, origin) {
   return new URL("/card/" + cardKey(card), publicOrigin).href;
 }
 
-export function cardText({ name, color }) {
-  return `${name}の目の見守りパートナーは「${byId(color).name}」！\n集中はそのままに、目に休息を。 #Bl_ink`;
+export function cardTitle({ name, color, result = /** @type {any} */ (undefined) }) {
+  const partner = `目の見守りパートナーは「${byId(color).name}」`;
+  return result ? `${name}のBl!nkランクは${result.rank}（${result.points}点）・${partner}` : `${name}の${partner}`;
+}
+
+export function cardText(card) {
+  const { name, color, result } = card;
+  return result
+    ? `${name}のBl!nkランクは${result.rank}（${result.points}点）でした！\n瞬き${result.blinks}回/分・平均距離${result.average}cm。見守りパートナーは「${byId(color).name}」。 #Bl_ink`
+    : `${cardTitle(card)}！\n集中はそのままに、目に休息を。 #Bl_ink`;
 }
 
 export function cardIntent(card, origin) {
   return "https://twitter.com/intent/tweet?" + new URLSearchParams({ text: cardText(card), url: cardUrl(card, origin) });
 }
 
-/** images = [選んだ色のミーアキャット, ロゴ]。1200×630 のキャンバスに描く。 */
-export function drawNameCard(ctx, images, { name, color }) {
-  const [character, logo] = images;
+/** images = [選んだ色のミーアキャット, ロゴ, 目のアイコン, 定規のアイコン]。1200×630 のキャンバスに描く。 */
+export function drawNameCard(ctx, images, { name, color, result = /** @type {any} */ (undefined) }) {
+  const [character, logo, eye, ruler] = images;
   const theme = byId(color);
+  // 計測結果つきは、60秒チェックの結果カード（draw.js）のデザインをそのまま使う。
+  // 変えるのはミーアキャットの色と、下段のラベル（なまえ × キャラクター名）だけ。
+  if (result) return drawCard(ctx, [character, eye, ruler], result, name + " × " + theme.name);
   const ink = "#2c283c";
   const font = size => '700 ' + size + 'px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif';
   const box = (x, y, w, h, r, fill) => {
@@ -83,12 +105,12 @@ export function drawNameCard(ctx, images, { name, color }) {
   box(86, 70, 400, 490, 48, theme.bg);
   ctx.drawImage(character, 86, 148, 400, 400);
 
-  ctx.drawImage(logo, 538, 74, 218, 96);
-  text("目の見守りパートナー", 540, 262, 28, theme.ink);
   // 長い名前は枠に収まるまで文字を小さくする
   let size = 92;
   ctx.font = font(size);
   while (size > 40 && ctx.measureText(name).width > 570) ctx.font = font(size -= 4);
+  ctx.drawImage(logo, 538, 74, 218, 96);
+  text("目の見守りパートナー", 540, 262, 28, theme.ink);
   text(name, 540, 362, size);
   text("× " + theme.name, 540, 436, 40, theme.ink);
   box(540, 480, 574, 2, 1, "#eeeaf5");

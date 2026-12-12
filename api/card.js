@@ -1,4 +1,4 @@
-import { COLORS, parseCard } from "../src/lib/nameCard.js";
+import { cardTitle, parseCard } from "../src/lib/nameCard.js";
 
 const escape = text => text.replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 
@@ -21,9 +21,10 @@ export default async function handler(req, res) {
   const host = req.headers.host;
   const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
   const origin = new URL(process.env.SITE_URL || (local ? "http://" : "https://") + host).origin;
-  const partner = COLORS.find(color => color.id === card.color).name;
-  const title = escape(`${card.name}の目の見守りパートナーは「${partner}」｜Bl!nk`);
-  const description = "あなたもミーアキャットを選んで、自分だけのカードを作ろう。";
+  const title = escape(cardTitle(card) + "｜Bl!nk");
+  const description = card.result
+    ? `瞬き${card.result.blinks}回/分・平均距離${card.result.average}cm。あなたも目の使い方を60秒でチェック。`
+    : "あなたもミーアキャットを選んで、自分だけのカードを作ろう。";
   const page = `${origin}/card/${key}`;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.end(`<!doctype html><html lang="ja"><head>
@@ -44,6 +45,6 @@ export default async function handler(req, res) {
 <meta name="twitter:description" content="${description}">
 <meta name="twitter:image" content="${page}.png">
 <meta name="twitter:image:alt" content="${title}">
-</head><body><a href="/#card">Bl!nkで自分のカードを作る</a>
-<script>location.replace("/#card")</script></body></html>`);
+</head><body><a href="/#web-demo">Bl!nkで60秒チェックを試す</a>
+<script>location.replace("/#web-demo")</script></body></html>`);
 }

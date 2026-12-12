@@ -21,6 +21,7 @@ export async function renderNameCard(card) {
   };
   const canvas = createCanvas(1200, 630);
   drawNameCard(canvas.getContext("2d"),
-    await Promise.all([load("public/meerkats/" + card.color + ".png"), load("public/assets/logo.png")]), card);
+    await Promise.all(["meerkats/" + card.color + ".png", "assets/logo.png", "assets/eye.svg", "assets/ruler.svg"]
+      .map(path => load("public/" + path))), card);
   return canvas.encode("png");
 }

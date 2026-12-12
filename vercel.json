@@ -18,7 +18,7 @@
       "includeFiles": "{server/fonts/Zen.ttf,public/meerkat.png,public/assets/*.svg}"
     },
     "api/card.js": {
-      "includeFiles": "{server/fonts/Zen.ttf,public/meerkats/*.png,public/assets/logo.png}"
+      "includeFiles": "{server/fonts/Zen.ttf,public/meerkats/*.png,public/assets/logo.png,public/assets/*.svg}"
     }
   },
   "rewrites": [

@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { CardMaker } from "./components/CardMaker";
+import type { SessionResult } from "./tracking/session";
 import { LiveDemo } from "./components/LiveDemo";
 import { Concept, Craft, HowItWorks, Problem } from "./components/Story";
 
@@ -33,6 +35,7 @@ function HeroArt() {
 }
 
 export default function App() {
+  const [result, setResult] = useState<SessionResult | null>(null);
   return (
     <>
       <header id="hero">
@@ -62,9 +65,9 @@ export default function App() {
         <Problem />
         <Concept />
         <HowItWorks />
-        <LiveDemo />
+        <LiveDemo onResult={setResult} />
         <Craft />
-        <CardMaker />
+        <CardMaker result={result} />
         <section id="app">
           <img className="closing-friend" src="/assets/meerkat-stand.png" alt="" width="560" height="725" loading="lazy" />
           <div className="label">MAC・IPHONE・APPLE WATCH</div>

@@ -31,3 +31,14 @@ test("Xの投稿リンクは個別カードのURLを指す", () => {
   expect(intent.searchParams.get("text")).toContain("ずんだ");
   expect(cardUrl(card, "http://localhost:5173")).toBe("https://blinklp.vercel.app/card/" + cardKey(card));
 });
+
+test("計測結果つきのキーも往復し、壊れた結果は受け付けない", () => {
+  const card = { name: "しょうた", color: "pink", result: { rank: "S", points: 95, blinks: 18, average: 50 } };
+  const key = cardKey(card);
+  expect(key.endsWith(".S-95-18-50")).toBe(true);
+  expect(parseCard(key)).toEqual(card);
+  expect(new URL(cardIntent(card, "https://example.org")).searchParams.get("text")).toContain("S（95点）");
+  for (const tail of [".Z-95-18-50", ".S-101-18-50", ".S-95-18", ".S-95-018-50", "."]) {
+    expect(parseCard(cardKey({ name: "しょうた", color: "pink" }) + tail)).toBeNull();
+  }
+});

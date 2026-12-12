@@ -2,7 +2,7 @@ import { Quiz, countAnswer, scoreText, nextActivity, type Activity } from "./Qui
 import { useEffect, useRef, useState } from "react";
 import { useBlinkDemo } from "../hooks/useBlinkDemo";
 import { cameraSupported, type CameraIssue } from "../tracking/faceTracker";
-import { SESSION_MS } from "../tracking/session";
+import { SESSION_MS, type SessionResult } from "../tracking/session";
 import { Meerkat } from "./Meerkat";
 import { RecordCard } from "./RecordCard";
 
@@ -17,7 +17,7 @@ const ISSUE_TEXT: Record<CameraIssue, string> = {
   runtime: "計測できませんでした。もう一度お試しください。",
 };
 
-export function LiveDemo() {
+export function LiveDemo({ onResult }: { onResult?(result: SessionResult): void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const demo = useBlinkDemo(videoRef);
   const { phase, snap, result } = demo;
@@ -38,6 +38,10 @@ export function LiveDemo() {
       stageRef.current?.scrollIntoView({ block: "center" });
     }
   }, [measuring, phase]);
+
+  useEffect(() => {
+    if (phase === "finished" && result) onResult?.(result);
+  }, [phase, result, onResult]);
 
   let status = "カメラを正面に置いてください。";
   let warn = false;
@@ -73,6 +77,7 @@ export function LiveDemo() {
               onAnswer={correct => setScore(previous => countAnswer(previous, correct))} />
           )}
           {finished && result && <RecordCard result={result} retry={start} scoreLabel={scoreText(activity, score)} />}
+          {finished && result && <a className="to-card" href="#card">なまえ入りのカードにする ↓</a>}
 
           <div className={live ? "camera-offscreen" : "cam-wrap"} hidden={phase === "finished" || preview}>
             <video ref={videoRef} playsInline muted hidden={!live && !ready && phase !== "model"} />

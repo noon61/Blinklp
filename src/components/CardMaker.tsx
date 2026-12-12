@@ -2,6 +2,7 @@
 // プレビューはブラウザの Canvas、共有リンクの画像は同じ描画関数をサーバー（api/card.js）で実行する。
 import { useEffect, useRef, useState } from "react";
 import { COLORS, MAX_NAME, cardIntent, cardText, cardUrl, cleanName, drawNameCard } from "../lib/nameCard.js";
+import type { SessionResult } from "../tracking/session";
 
 const images = new Map<string, Promise<HTMLImageElement>>();
 function loadImage(path: string) {
@@ -19,14 +20,20 @@ function loadImage(path: string) {
   return image;
 }
 
-export function CardMaker() {
+/** result … 直前の60秒チェックの結果。あれば瞬き・平均距離・ランクをカードに入れる。 */
+export function CardMaker({ result }: { result: SessionResult | null }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [input, setInput] = useState("");
   const [color, setColor] = useState(COLORS[0].id);
   const [ready, setReady] = useState<boolean | null>(null);
   const [notice, setNotice] = useState("");
+  const [withResult, setWithResult] = useState(true);
   const name = cleanName(input);
-  const card = { name, color };
+  const shownResult = result && withResult
+    ? { rank: result.rank, points: result.points, blinks: result.blinks, average: result.average }
+    : undefined;
+  const card = { name, color, result: shownResult };
+  const resultKeyText = shownResult ? Object.values(shownResult).join("-") : "";
   const partner = COLORS.find(item => item.id === color)!.name;
   const origin = import.meta.env.VITE_SITE_URL || location.origin;
   const link = name ? cardUrl(card, origin) : "";
@@ -37,16 +44,20 @@ export function CardMaker() {
     Promise.all([
       loadImage(`meerkats/${color}.png`),
       loadImage("assets/logo.png"),
+      loadImage("assets/eye.svg"),
+      loadImage("assets/ruler.svg"),
       // Webフォントで描くため、使う文字の読み込みを待つ（失敗しても代替フォントで描く）
       document.fonts?.load('700 40px "Zen Kaku Gothic New"', shown + partner).catch(() => null),
-    ]).then(([character, logo]) => {
+    ]).then(([character, logo, eye, ruler]) => {
       const canvas = canvasRef.current;
       if (!active || !canvas) return;
-      drawNameCard(canvas.getContext("2d"), [character, logo], { name: shown, color });
+      drawNameCard(canvas.getContext("2d"), [character, logo, eye, ruler], { name: shown, color, result: shownResult });
       setReady(true);
     }).catch(() => { if (active) setReady(false); });
     return () => { active = false; };
-  }, [name, color, partner]);
+    // shownResult は毎回新しいオブジェクトなので、中身を表す文字列で変化を見る
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, color, partner, resultKeyText]);
 
   useEffect(() => {
     if (!notice) return;
@@ -92,7 +103,7 @@ export function CardMaker() {
     <section id="card" className="panel">
       <div className="label">MY CARD</div>
       <h2>自分だけのカードを作ろう</h2>
-      <p className="lead">なまえとミーアキャットの色を選ぶと、シェア用の画像ができあがります。</p>
+      <p className="lead">なまえとミーアキャットの色を選ぶと、シェア用の画像ができあがります。<br />60秒チェックの結果（瞬き・平均距離・ランク）も一緒に入ります。</p>
       <div className="maker">
         <form className="maker-form" onSubmit={event => event.preventDefault()}>
           <label htmlFor="card-name">なまえ（ニックネーム）</label>
@@ -116,11 +127,30 @@ export function CardMaker() {
               ))}
             </div>
           </fieldset>
+
+          {result ? (
+            <label className="result-toggle">
+              <input type="checkbox" checked={withResult} onChange={event => setWithResult(event.target.checked)} />
+              <span>
+                60秒チェックの結果を入れる
+                <small>瞬き{result.blinks}回/分・平均距離{result.average}cm・{result.rank}ランク（{result.points}点）</small>
+              </span>
+            </label>
+          ) : (
+            <p className="result-toggle is-empty">
+              <span>
+                まだ計測結果がありません
+                <small>60秒チェックを終えると、瞬き・平均距離・ランクがカードに入ります。</small>
+              </span>
+              <a className="btn btn-small" href="#web-demo">60秒チェックへ</a>
+            </p>
+          )}
         </form>
 
         <div className="maker-preview">
           <canvas ref={canvasRef} className="record-image" width="1200" height="630" role="img"
-            aria-label={`${name || "なまえ"}の目の見守りパートナー「${partner}」のカード`} />
+            aria-label={`${name || "なまえ"}の目の見守りパートナー「${partner}」のカード` + (shownResult
+              ? `。瞬き${shownResult.blinks}回/分、平均距離${shownResult.average}cm、${shownResult.rank}ランク${shownResult.points}点` : "")} />
           {ready === false && <p className="note" role="alert">プレビューを表示できませんでした。再読み込みしてください。</p>}
           <div className="record-actions">
             <div className="x-share">
@@ -138,7 +168,7 @@ export function CardMaker() {
           </p>
         </div>
       </div>
-      <p className="note">なまえは共有リンクのURLに含まれ、リンクを知っている人は誰でも見られます。本名や個人情報は入れないでください。</p>
+      <p className="note">なまえ{shownResult ? "と計測結果" : ""}は共有リンクのURLに含まれ、リンクを知っている人は誰でも見られます。本名や個人情報は入れないでください。</p>
     </section>
   );
 }
