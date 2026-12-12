@@ -1,4 +1,4 @@
-// なまえとミーアキャットの色を選んで、自分だけのOGPカードを作る。
+// なまえとミーアキャットを選んで、自分だけのOGPカードを作る。
 // プレビューはブラウザの Canvas、共有リンクの画像は同じ描画関数をサーバー（api/card.js）で実行する。
 import { useEffect, useRef, useState } from "react";
 import { COLORS, MAX_NAME, cardIntent, cardText, cardUrl, cleanName, drawNameCard } from "../lib/nameCard.js";
@@ -102,7 +102,7 @@ export function CardMaker({ result }: { result: SessionResult | null }) {
     <section id="card" className="panel">
       <div className="label">MY CARD</div>
       <h2>自分だけのカードを作ろう</h2>
-      <p className="lead">なまえとミーアキャットの色を選ぶと、シェア用の画像ができあがります。<br />60秒チェックの結果（瞬き・平均距離・ランク）も一緒に入ります。</p>
+      <p className="lead">ニックネームを入力してミーアキャットを選ぶと、シェア用の画像ができあがります。<br />60秒チェックの結果（瞬き・平均距離・ランク）も一緒に入ります。</p>
       <div className="maker">
         <form className="maker-form" onSubmit={event => event.preventDefault()}>
           <label htmlFor="card-name">なまえ（ニックネーム）</label>
@@ -115,7 +115,7 @@ export function CardMaker({ result }: { result: SessionResult | null }) {
           <p className="note" id="card-name-note">{MAX_NAME}文字まで。絵文字は使えません。</p>
 
           <fieldset>
-            <legend>ミーアキャットの色</legend>
+            <legend>ミーアキャットを選ぶ</legend>
             <div className="swatches">
               {COLORS.map(item => (
                 <label key={item.id} style={{ "--swatch": item.bg } as React.CSSProperties}>

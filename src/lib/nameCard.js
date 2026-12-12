@@ -1,18 +1,18 @@
-import { drawCard } from "./draw.js";
+import { drawCard, drawCharacter } from "./draw.js";
 import { parseResult, resultKey } from "./share.js";
 
 // なまえ入りカード（OGP画像）のデータ・URL・描画。
 // 60秒チェックの結果（result）があれば、瞬き・平均距離・ランクもカードに入れる。
 // 結果カード（share.js / draw.js）と同じく、ブラウザのプレビューとサーバーのOG画像で同じ関数を使う。
 
-// 色はアプリ本体（MeerkatColor）と同じ6色・同じ並び。name は色選択の表示用で、カードには出さない。
+// id は既存の共有URLと共通。eyes は512px角の原画での両目の中点。
 export const COLORS = [
-  { id: "brown", name: "ブラウン", bg: "#f4e8dc", ink: "#8a5b3d" },
-  { id: "orange", name: "オレンジ", bg: "#f8ecd2", ink: "#96701f" },
-  { id: "pink", name: "ピンク", bg: "#fbe1e4", ink: "#b0506a" },
-  { id: "green", name: "グリーン", bg: "#e6f0d6", ink: "#55772e" },
-  { id: "blue", name: "ブルー", bg: "#dcebf1", ink: "#3f7189" },
-  { id: "purple", name: "パープル", bg: "#e8e2f3", ink: "#6a5795" },
+  { id: "brown", name: "みたらし", eyes: { x: 268, y: 164 }, bg: "#f4e8dc", ink: "#8a5b3d" },
+  { id: "orange", name: "きなこ", eyes: { x: 239, y: 163 }, bg: "#f8ecd2", ink: "#96701f" },
+  { id: "pink", name: "さくら", eyes: { x: 211, y: 163 }, bg: "#fbe1e4", ink: "#b0506a" },
+  { id: "green", name: "ずんだ", eyes: { x: 268.5, y: 150 }, bg: "#e6f0d6", ink: "#55772e" },
+  { id: "blue", name: "ラムネ", eyes: { x: 239, y: 148 }, bg: "#dcebf1", ink: "#3f7189" },
+  { id: "purple", name: "あずき", eyes: { x: 211.5, y: 148 }, bg: "#e8e2f3", ink: "#6a5795" },
 ];
 export const MAX_NAME = 12;
 const byId = id => COLORS.find(color => color.id === id);
@@ -85,7 +85,7 @@ export function drawNameCard(ctx, images, { name, color, result = /** @type {any
   const theme = byId(color);
   // 計測結果つきは、60秒チェックの結果カード（draw.js）のデザインをそのまま使う。
   // 変えるのはミーアキャットの色と、下段のラベル（なまえ）だけ。
-  if (result) return drawCard(ctx, [character, eye, ruler], result, name);
+  if (result) return drawCard(ctx, [character, eye, ruler], result, name, theme.eyes);
   const ink = "#2c283c";
   const font = size => '700 ' + size + 'px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif';
   const box = (x, y, w, h, r, fill) => {
@@ -102,7 +102,8 @@ export function drawNameCard(ctx, images, { name, color, result = /** @type {any
   box(0, 0, 1200, 630, 0, theme.bg);
   box(30, 22, 1140, 586, 48, "#fff");
   box(86, 70, 400, 490, 48, theme.bg);
-  ctx.drawImage(character, 86, 148, 400, 400);
+  // 顔を枠の中央に揃え、頭上と足元の余白を均等にする。
+  drawCharacter(ctx, character, theme.eyes, 286, 239, 400);
 
   // 長い名前は枠に収まるまで文字を小さくする
   let size = 92;

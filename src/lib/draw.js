@@ -1,5 +1,11 @@
 // 同じレイアウトを端末内の保存用PNGと公開リンク用PNGで使用する。
-export function drawCard(ctx, images, result, scoreLabel = "") {
+// 透明な余白やしっぽを含む画像の中心ではなく、両目の中点を指定位置に合わせる。
+export function drawCharacter(ctx, image, eyes, centerX, eyeY, size) {
+  const scale = size / 512;
+  ctx.drawImage(image, centerX - eyes.x * scale, eyeY - eyes.y * scale, size, size);
+}
+
+export function drawCard(ctx, images, result, scoreLabel = "", eyes = null) {
   const [character, eye, ruler] = images;
   const ink = "#2c283c";
   const purple = "#7556bd";
@@ -19,7 +25,8 @@ export function drawCard(ctx, images, result, scoreLabel = "") {
   ctx.save();
   box(86, 64, 370, 380, 48, "#eee8fc");
   ctx.clip();
-  ctx.drawImage(character, -10, 48, 530, 530);
+  if (eyes) drawCharacter(ctx, character, eyes, 271, 214, 530);
+  else ctx.drawImage(character, -10, 48, 530, 530);
   ctx.restore();
   if (result?.blinks != null) {
     const metric = (x, icon, label, value) => {
