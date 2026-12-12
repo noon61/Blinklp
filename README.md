@@ -67,7 +67,7 @@ Vercelでプロジェクトルートからデプロイします。公開サイ�
 描画は `src/lib/nameCard.js` の `drawNameCard` をブラウザとサーバーで共用しています。
 60秒チェックを終えたあとは、瞬き・平均距離・ランクもカードに入ります（チェックボックスで外せます）。
 このときの絵は結果カード（`draw.js` の `drawCard`）をそのまま使い、ミーアキャットの色と下段の
-「なまえ × キャラクター名」だけが変わります。URLは `/card/pink-44GX44KH44GG44Gf.S-95-18-50` の形です。
+「なまえ」だけが変わります（ミーアキャットの名前はカードに入れません）。URLは `/card/pink-44GX44KH44GG44Gf.S-95-18-50` の形です。
 なまえと計測結果はURLに含まれる公開情報です。サーバー側の書体（Zen Kaku Gothic New）に無い文字は
 共有画像で表示されないことがあります。
 
@@ -80,4 +80,4 @@ Vercelでプロジェクトルートからデプロイします。公開サイ�
 | `public/assets/app-icon.png` | 同 `AppIcon-1024.png` |
 | `public/assets/logo.png`・`mark.png`・`devices/*`・`meerkat-stand.png`・`fatigue-chart.jpg` | 発表スライド（PDF）に埋め込まれていた画像 |
 
-色の並びとキャラクター名（みたらし・きなこ・さくら・ずんだ・ラムネ・あずき）は、アプリの `MeerkatColor` に合わせています。
+色の並びはアプリの `MeerkatColor`（brown / orange / pink / green / blue / purple）に合わせています。

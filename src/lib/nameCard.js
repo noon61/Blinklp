@@ -5,14 +5,14 @@ import { parseResult, resultKey } from "./share.js";
 // 60秒チェックの結果（result）があれば、瞬き・平均距離・ランクもカードに入れる。
 // 結果カード（share.js / draw.js）と同じく、ブラウザのプレビューとサーバーのOG画像で同じ関数を使う。
 
-// 色とキャラクター名はアプリ本体（MeerkatColor）と同じ並び。
+// 色はアプリ本体（MeerkatColor）と同じ6色・同じ並び。name は色選択の表示用で、カードには出さない。
 export const COLORS = [
-  { id: "brown", name: "みたらし", bg: "#f4e8dc", ink: "#8a5b3d" },
-  { id: "orange", name: "きなこ", bg: "#f8ecd2", ink: "#96701f" },
-  { id: "pink", name: "さくら", bg: "#fbe1e4", ink: "#b0506a" },
-  { id: "green", name: "ずんだ", bg: "#e6f0d6", ink: "#55772e" },
-  { id: "blue", name: "ラムネ", bg: "#dcebf1", ink: "#3f7189" },
-  { id: "purple", name: "あずき", bg: "#e8e2f3", ink: "#6a5795" },
+  { id: "brown", name: "ブラウン", bg: "#f4e8dc", ink: "#8a5b3d" },
+  { id: "orange", name: "オレンジ", bg: "#f8ecd2", ink: "#96701f" },
+  { id: "pink", name: "ピンク", bg: "#fbe1e4", ink: "#b0506a" },
+  { id: "green", name: "グリーン", bg: "#e6f0d6", ink: "#55772e" },
+  { id: "blue", name: "ブルー", bg: "#dcebf1", ink: "#3f7189" },
+  { id: "purple", name: "パープル", bg: "#e8e2f3", ink: "#6a5795" },
 ];
 export const MAX_NAME = 12;
 const byId = id => COLORS.find(color => color.id === id);
@@ -64,16 +64,15 @@ export function cardUrl(card, origin) {
   return new URL("/card/" + cardKey(card), publicOrigin).href;
 }
 
-export function cardTitle({ name, color, result = /** @type {any} */ (undefined) }) {
-  const partner = `目の見守りパートナーは「${byId(color).name}」`;
-  return result ? `${name}のBl!nkランクは${result.rank}（${result.points}点）・${partner}` : `${name}の${partner}`;
+export function cardTitle({ name, result = /** @type {any} */ (undefined) }) {
+  return result ? `${name}のBl!nkランクは${result.rank}（${result.points}点）` : `${name}のBl!nkカード`;
 }
 
 export function cardText(card) {
-  const { name, color, result } = card;
+  const { name, result } = card;
   return result
-    ? `${name}のBl!nkランクは${result.rank}（${result.points}点）でした！\n瞬き${result.blinks}回/分・平均距離${result.average}cm。見守りパートナーは「${byId(color).name}」。 #Bl_ink`
-    : `${cardTitle(card)}！\n集中はそのままに、目に休息を。 #Bl_ink`;
+    ? `${name}のBl!nkランクは${result.rank}（${result.points}点）でした！\n瞬き${result.blinks}回/分・平均距離${result.average}cm。あなたも60秒でチェックしてみてね。 #Bl_ink`
+    : `${name}のBl!nkカードができました！\n集中はそのままに、目に休息を。 #Bl_ink`;
 }
 
 export function cardIntent(card, origin) {
@@ -85,8 +84,8 @@ export function drawNameCard(ctx, images, { name, color, result = /** @type {any
   const [character, logo, eye, ruler] = images;
   const theme = byId(color);
   // 計測結果つきは、60秒チェックの結果カード（draw.js）のデザインをそのまま使う。
-  // 変えるのはミーアキャットの色と、下段のラベル（なまえ × キャラクター名）だけ。
-  if (result) return drawCard(ctx, [character, eye, ruler], result, name + " × " + theme.name);
+  // 変えるのはミーアキャットの色と、下段のラベル（なまえ）だけ。
+  if (result) return drawCard(ctx, [character, eye, ruler], result, name);
   const ink = "#2c283c";
   const font = size => '700 ' + size + 'px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif';
   const box = (x, y, w, h, r, fill) => {
@@ -110,9 +109,8 @@ export function drawNameCard(ctx, images, { name, color, result = /** @type {any
   ctx.font = font(size);
   while (size > 40 && ctx.measureText(name).width > 570) ctx.font = font(size -= 4);
   ctx.drawImage(logo, 538, 74, 218, 96);
-  text("目の見守りパートナー", 540, 262, 28, theme.ink);
-  text(name, 540, 362, size);
-  text("× " + theme.name, 540, 436, 40, theme.ink);
+  text(name, 540, 330, size);
+  text("集中はそのままに、目に休息を。", 540, 416, 32, theme.ink);
   box(540, 480, 574, 2, 1, "#eeeaf5");
-  text("集中はそのままに、目に休息を。", 540, 540, 27, "#746e83");
+  text("目の使い方を60秒でチェック", 540, 540, 27, "#746e83");
 }

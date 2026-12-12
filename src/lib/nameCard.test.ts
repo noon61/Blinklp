@@ -28,7 +28,8 @@ test("Xの投稿リンクは個別カードのURLを指す", () => {
   const card = { name: "しょうた", color: "green" };
   const intent = new URL(cardIntent(card, "https://example.org"));
   expect(intent.searchParams.get("url")).toBe("https://example.org/card/" + cardKey(card));
-  expect(intent.searchParams.get("text")).toContain("ずんだ");
+  expect(intent.searchParams.get("text")).toContain("しょうた");
+  expect(intent.searchParams.get("text")).not.toMatch(/ずんだ|グリーン/);
   expect(cardUrl(card, "http://localhost:5173")).toBe("https://blinklp.vercel.app/card/" + cardKey(card));
 });
 

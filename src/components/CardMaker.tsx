@@ -34,7 +34,6 @@ export function CardMaker({ result }: { result: SessionResult | null }) {
     : undefined;
   const card = { name, color, result: shownResult };
   const resultKeyText = shownResult ? Object.values(shownResult).join("-") : "";
-  const partner = COLORS.find(item => item.id === color)!.name;
   const origin = import.meta.env.VITE_SITE_URL || location.origin;
   const link = name ? cardUrl(card, origin) : "";
 
@@ -47,7 +46,7 @@ export function CardMaker({ result }: { result: SessionResult | null }) {
       loadImage("assets/eye.svg"),
       loadImage("assets/ruler.svg"),
       // Webフォントで描くため、使う文字の読み込みを待つ（失敗しても代替フォントで描く）
-      document.fonts?.load('700 40px "Zen Kaku Gothic New"', shown + partner).catch(() => null),
+      document.fonts?.load('700 40px "Zen Kaku Gothic New"', shown).catch(() => null),
     ]).then(([character, logo, eye, ruler]) => {
       const canvas = canvasRef.current;
       if (!active || !canvas) return;
@@ -57,7 +56,7 @@ export function CardMaker({ result }: { result: SessionResult | null }) {
     return () => { active = false; };
     // shownResult は毎回新しいオブジェクトなので、中身を表す文字列で変化を見る
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name, color, partner, resultKeyText]);
+  }, [name, color, resultKeyText]);
 
   useEffect(() => {
     if (!notice) return;
@@ -149,7 +148,7 @@ export function CardMaker({ result }: { result: SessionResult | null }) {
 
         <div className="maker-preview">
           <canvas ref={canvasRef} className="record-image" width="1200" height="630" role="img"
-            aria-label={`${name || "なまえ"}の目の見守りパートナー「${partner}」のカード` + (shownResult
+            aria-label={`${name || "なまえ"}のBl!nkカード` + (shownResult
               ? `。瞬き${shownResult.blinks}回/分、平均距離${shownResult.average}cm、${shownResult.rank}ランク${shownResult.points}点` : "")} />
           {ready === false && <p className="note" role="alert">プレビューを表示できませんでした。再読み込みしてください。</p>}
           <div className="record-actions">
