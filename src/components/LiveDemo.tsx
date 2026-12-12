@@ -1,7 +1,8 @@
+import { XShare } from "./XShare";
 import { useRef, useState } from "react";
 import { useBlinkDemo } from "../hooks/useBlinkDemo";
 import { cameraSupported, type CameraIssue } from "../tracking/faceTracker";
-import { FAR_CM, GAP_MS, SESSION_MS } from "../tracking/session";
+import { SESSION_MS } from "../tracking/session";
 import { Meerkat } from "./Meerkat";
 import { Quiz } from "./Quiz";
 import { RecordDialog } from "./RecordDialog";
@@ -44,7 +45,7 @@ export function LiveDemo({ appLink }: { appLink: string }) {
   else if (measuring && demo.stalled) status = "映像を待っています。カメラを確認してください。";
   else if (measuring && !snap.faceVisible) status = `一時停止中。顔をカメラに向けてください。${tail}`;
   else if (measuring && snap.near)
-    [status, warn] = [`画面に近すぎます（約${snap.distanceCm}cm）。${FAR_CM}cm以上はなれましょう。${tail}`, true];
+    [status, warn] = ["画面との距離を意識しましょう。少し離れて、リラックスして計測を続けてください。" + tail, true];
   else if (measuring) status = (preview ? "プレビュー中（ダミーデータ）" : "計測中") + tail;
 
   const start = () => {
@@ -61,15 +62,12 @@ export function LiveDemo({ appLink }: { appLink: string }) {
   };
 
   return (
-    <section className="card" id="web-demo">
-      <h2>あなたの目の使い方、何ランク？</h2>
+    <section id="web-demo">
+      <div className="label">60 SEC CHECK</div>
+      <h2>あなたの目の使い方、<br className="mobile-break" />何ランク？</h2>
       <p className="lead">
-        カメラをオンにして、60秒間、JavaScriptの実行結果を選んでください。正解数はランクに影響しません。顔が映っていない間はタイマーが止まります。
+        JavaScriptクイズに挑戦する60秒間、瞬きと画面との距離を測ります。<br />正解数はランクに影響しません。顔が映っていない間は計測が止まります。
       </p>
-      <p className="note">
-        Bl!nkランクは今回の瞬きと推定距離に基づく独自の目安です。目の健康状態を診断するものではありません。
-      </p>
-
       <div className="demo-stage">
         <div className="demo-main">
           {live && (
@@ -82,30 +80,54 @@ export function LiveDemo({ appLink }: { appLink: string }) {
 
           {phase === "finished" && result && (
             <div className="summary">
-              <h3 className="rank-title">
-                Bl!nkランク {result.rank}（{result.points}点）
-              </h3>
-              <p>
-                60秒間の瞬きは{result.blinks}回。画面との平均距離は約{result.average}cmで、{FAR_CM}
-                cm以上離れていた時間は{result.percent}%でした。瞬きのない10秒間は{result.gaps}回ありました。
+              <div className={`result-rank rank-${result.rank.toLowerCase()}`}>
+                <span>Bl!nkランク</span>
+                <strong>{result.rank}</strong>
+                <small>{result.points}点</small>
+              </div>
+              <div className="result-grid" aria-label="今回の計測結果">
+                <div>
+                  <span>瞬き</span>
+                  <strong>
+                    {result.blinks}
+                    <small>回/分</small>
+                  </strong>
+                </div>
+                <div>
+                  <span>平均距離</span>
+                  <strong>
+                    {result.average}
+                    <small>cm</small>
+                  </strong>
+                </div>
+              </div>
+              <p className="rank-comment">
+                {{
+                  S: "お目めいきいき！この調子！",
+                  A: "いい目の使い方です",
+                  B: "もうひと息、こまめな休憩を",
+                  C: "目を休める時間をつくってね",
+                  D: "小休止して、少し遠くを見よう",
+                }[result.rank]}
               </p>
               {quiz.answered > 0 && (
                 <p className="note">
                   コード問題は{quiz.answered}問中{quiz.correct}問正解（ランク対象外）
                 </p>
               )}
+              <XShare result={result} />
               <p>
-                <button type="button" className="btn" aria-haspopup="dialog" onClick={() => setCardOpen(true)}>
-                  シェアする
+                <button type="button" className="btn btn-ghost record-open" aria-haspopup="dialog" onClick={() => setCardOpen(true)}>
+                  記録カードを見る・保存する
                 </button>
               </p>
-            　<details>
+              <details>
                 <summary>点数の計算方法</summary>
                 <p>
-                Bl!nkアプリ本体の疲労度算出アルゴリズムを20倍速（60秒＝約20分の作業相当）で適用しています。瞬きの頻度と無瞬目時間（35%）・画面との距離（25%）・連続作業と小休止（25%）・累積作業時間（15%）に、接近と瞬き減少などが重なった際の相乗リスクと疲労の蓄積を加えて負担度（0〜100）を算出し、100点からの引き算で得点化しています。
+                  Bl!nkアプリ本体の疲労度算出アルゴリズムを20倍速（60秒＝約20分の作業相当）で適用しています。瞬きの頻度と無瞬目時間（35%）・画面との距離（25%）・連続作業と小休止（25%）・累積作業時間（15%）に、接近と瞬き減少などが重なった際の相乗リスクと疲労の蓄積を加えて負担度（0〜100）を算出し、100点からの引き算で得点化しています。
                 </p>
                 <p>Sは90点以上、Aは75点以上、Bは60点以上、Cは40点以上、Dは40点未満です。</p>
-            </details>
+              </details>
             </div>
           )}
 
@@ -125,7 +147,7 @@ export function LiveDemo({ appLink }: { appLink: string }) {
                   <>
                     <strong>{issue === "model" || issue === "runtime" ? "計測を開始できません" : "カメラを使えません"}</strong>
                     <br />
-                    右の案内をご確認ください。
+                    画面の案内をご確認ください。
                   </>
                 ) : (
                   <>
@@ -140,46 +162,11 @@ export function LiveDemo({ appLink }: { appLink: string }) {
         </div>
 
         <div className="demo-side">
-          <Meerkat
-            mood={snap.mood}
-            eyesClosed={snap.eyesClosed}
-            rank={phase === "finished" ? result?.rank : undefined}
-          />
+          <Meerkat mood={snap.mood} eyesClosed={snap.eyesClosed} />
 
           <div className={`status-banner${warn ? " is-warn" : ""}`} role="status">
             {status}
           </div>
-
-          <dl className="stats" aria-label={preview ? "計測値（ダミーデータ）" : "計測値"}>
-            <div>
-              <dt>瞬き</dt>
-              <dd>
-                {measuring ? snap.blinks : "—"}
-                <small>回</small>
-              </dd>
-            </div>
-            <div>
-              <dt>瞬きの頻度</dt>
-              <dd>
-                {snap.ratePerMin ?? "—"}
-                <small>回/分</small>
-              </dd>
-            </div>
-            <div className={snap.near ? "is-warn" : ""}>
-              <dt>画面との距離</dt>
-              <dd>
-                {snap.distanceCm ?? "—"}
-                <small>cm</small>
-              </dd>
-            </div>
-            <div className={snap.sinceBlinkSec * 1000 >= GAP_MS ? "is-warn" : ""}>
-              <dt>最後の瞬きから</dt>
-              <dd>
-                {measuring && snap.faceVisible ? snap.sinceBlinkSec : "—"}
-                <small>秒</small>
-              </dd>
-            </div>
-          </dl>
 
           <div className="row">
             {starting || live ? (
@@ -202,7 +189,7 @@ export function LiveDemo({ appLink }: { appLink: string }) {
             <div className="promo">
               <h3>普段の作業中はどうだろう？</h3>
               <p>アプリなら作業中も瞬きと画面との距離をチェックできます。</p>
-              <a href={appLink || "#hero"}>{appLink ? "TestFlightでBl!nkを試す" : "アプリの体験方法を見る ↑"}</a>
+              <a href={appLink || "#app"}>{appLink ? "TestFlightでBl!nkを試す" : "アプリについて ↓"}</a>
             </div>
           )}
 
@@ -250,6 +237,10 @@ export function LiveDemo({ appLink }: { appLink: string }) {
       <p className="note">
         ※
         すべての顔認識・計測処理はお使いのブラウザ内（オンデバイス）で完結し、カメラ映像がサーバーへ送信・保存されることはありません。
+      </p>
+
+      <p className="note">
+        Bl!nkランクは今回の瞬きと推定距離に基づく独自の目安です。目の健康状態を診断するものではありません。
       </p>
 
       {result && <RecordDialog result={result} open={cardOpen} onClose={() => setCardOpen(false)} />}

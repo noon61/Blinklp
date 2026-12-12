@@ -5,7 +5,27 @@
   "headers": [
     {
       "source": "/mediapipe/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/result.js": {
+      "includeFiles": "{server/fonts/Zen.ttf,public/meerkat.png,public/assets/*.svg}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/share/:key.png",
+      "destination": "/api/result?key=:key&image=1"
+    },
+    {
+      "source": "/share/:key",
+      "destination": "/api/result?key=:key"
     }
   ]
 }
