@@ -16,6 +16,9 @@
   "functions": {
     "api/result.js": {
       "includeFiles": "{server/fonts/Zen.ttf,public/meerkat.png,public/assets/*.svg}"
+    },
+    "api/card.js": {
+      "includeFiles": "{server/fonts/Zen.ttf,public/meerkats/*.png,public/assets/logo.png}"
     }
   },
   "rewrites": [
@@ -26,6 +29,14 @@
     {
       "source": "/share/:key",
       "destination": "/api/result?key=:key"
+    },
+    {
+      "source": "/card/:key.png",
+      "destination": "/api/card?key=:key&image=1"
+    },
+    {
+      "source": "/card/:key",
+      "destination": "/api/card?key=:key"
     }
   ]
 }

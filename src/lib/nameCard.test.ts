@@ -1,0 +1,33 @@
+import { expect, test } from "vitest";
+import { COLORS, cardIntent, cardKey, cardUrl, cleanName, parseCard } from "./nameCard.js";
+
+test("名前と色がURLのキーを往復する", () => {
+  for (const { id } of COLORS) {
+    for (const name of ["しょうた", "Sato 翔太", "a", "ｱｲｳ-_/+="]) {
+      const card = { name, color: id };
+      expect(parseCard(cardKey(card))).toEqual(card);
+    }
+  }
+});
+
+test("名前は12文字まで・絵文字と制御文字は除く", () => {
+  expect(cleanName("  あ\n い​😀  ")).toBe("あ い");
+  expect([...cleanName("あ".repeat(30))]).toHaveLength(12);
+  expect(cleanName("<b>&\"")).toBe("<b>&\"");
+});
+
+test("不正なキーは受け付けない", () => {
+  const long = cardKey({ name: "あ".repeat(13), color: "pink" });
+  const emoji = cardKey({ name: "😀", color: "pink" });
+  for (const key of ["", "pink-", "red-YQ", "pink-!!", "pink-YQ==", "pink-/w", long, emoji, cardKey({ name: " a", color: "blue" })]) {
+    expect(parseCard(key)).toBeNull();
+  }
+});
+
+test("Xの投稿リンクは個別カードのURLを指す", () => {
+  const card = { name: "しょうた", color: "green" };
+  const intent = new URL(cardIntent(card, "https://example.org"));
+  expect(intent.searchParams.get("url")).toBe("https://example.org/card/" + cardKey(card));
+  expect(intent.searchParams.get("text")).toContain("ずんだ");
+  expect(cardUrl(card, "http://localhost:5173")).toBe("https://blinklp.vercel.app/card/" + cardKey(card));
+});

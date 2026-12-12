@@ -36,7 +36,10 @@ src/tracking/     UIに依存しない計測モジュール
   monitor.ts        リアルタイム表示値とミーアキャットの気分
   simulator.ts      カメラなしプレビュー用のダミー信号
 src/hooks/useBlinkDemo.ts   上記を React の状態につなぐ
-src/components/   LiveDemo / Meerkat / Quiz / RecordDialog
+src/components/   LiveDemo / Meerkat / Quiz / RecordCard（60秒チェック）
+                  Story（課題・コンセプト・使い方・こだわり）/ YouTube / CardMaker（なまえ入りカード）
+src/lib/          share.js・draw.js（結果カード）/ nameCard.js（なまえ入りカード）
+api/              result.js（/share/…）/ card.js（/card/…）… OGPメタとPNGを返す Vercel Function
 scripts/          copy-wasm.mjs（WASM同梱）, og-pages.mjs（ランク別OGページ生成）
 ```
 
@@ -53,3 +56,25 @@ Vercelでプロジェクトルートからデプロイします。公開サイ�
 取得できるようにしてください。公開後は必要に応じて `VITE_SITE_URL` に本番の
 オリジンを設定すると、開発中にもその公開先のリンクで投稿画面を開けます。
 静的なdistだけの配信では個別のカードは生成されません。
+
+## なまえ入りカード（カスタムOGP）
+
+「自分だけのカードを作ろう」では、なまえ（12文字まで）と6色のミーアキャットを選ぶと、
+ブラウザの Canvas でカードをその場で描きます。「画像を保存」は端末内で作ったPNGです。
+
+共有リンクは `/card/pink-44GX44KH44GG44Gf` の形で、色と、なまえ（Base64URL）を含みます。
+このURLを `api/card.js` が受け取り、OGPメタ付きのHTMLと、末尾 `.png` のカード画像を返します。
+描画は `src/lib/nameCard.js` の `drawNameCard` をブラウザとサーバーで共用しています。
+なまえはURLに含まれる公開情報です。サーバー側の書体（Zen Kaku Gothic New）に無い文字は
+共有画像で表示されないことがあります。
+
+## 画像素材の出どころ
+
+| ファイル | 元 |
+| --- | --- |
+| `public/meerkats/{色}.png`・`{色}-face.png` | アプリ本体（noon61/blinkdemo）の `soft_meerkat_{色}_level_1` / `_face` |
+| `public/assets/levels/level{1,2,3}.png` | 同 `soft_meerkat_brown_level_{1,2,3}` |
+| `public/assets/app-icon.png` | 同 `AppIcon-1024.png` |
+| `public/assets/logo.png`・`mark.png`・`devices/*`・`meerkat-stand.png`・`fatigue-chart.jpg` | 発表スライド（PDF）に埋め込まれていた画像 |
+
+色の並びとキャラクター名（みたらし・きなこ・さくら・ずんだ・ラムネ・あずき）は、アプリの `MeerkatColor` に合わせています。

@@ -11,3 +11,16 @@ export async function render(result) {
   drawCard(canvas.getContext("2d"), await assets, result);
   return canvas.encode("png");
 }
+
+const cardAssets = new Map();
+export async function renderNameCard(card) {
+  const { drawNameCard } = await import("../src/lib/nameCard.js");
+  const load = path => {
+    if (!cardAssets.has(path)) cardAssets.set(path, loadImage(readFileSync(path)));
+    return cardAssets.get(path);
+  };
+  const canvas = createCanvas(1200, 630);
+  drawNameCard(canvas.getContext("2d"),
+    await Promise.all([load("public/meerkats/" + card.color + ".png"), load("public/assets/logo.png")]), card);
+  return canvas.encode("png");
+}

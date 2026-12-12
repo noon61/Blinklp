@@ -1,10 +1,12 @@
+import { CardMaker } from "./components/CardMaker";
 import { LiveDemo } from "./components/LiveDemo";
+import { Concept, Craft, HowItWorks, Problem } from "./components/Story";
 
 const TESTFLIGHT_URL = import.meta.env.VITE_TESTFLIGHT_URL ?? "";
 
 function Brand() {
   return <a className="brand" href="#hero" aria-label="Bl!nk トップ">
-    <img src="/assets/eye.svg" width="44" height="44" alt="" />Bl!nk
+    <img src="/assets/logo.png" width="768" height="338" alt="Bl!nk" />
   </a>;
 }
 
@@ -36,14 +38,19 @@ export default function App() {
       <header id="hero">
         <nav className="wrap">
           <Brand />
-          <a href="#app">アプリについて</a>
+          <a className="nav-link" href="#concept">コンセプト</a>
+          <a className="nav-link" href="#how">使い方</a>
+          <a className="nav-link" href="#card">カードを作る</a>
           <a className="btn" href="#web-demo">60秒チェック</a>
         </nav>
         <div className="wrap intro">
           <div>
             <h1>集中はそのままに、<br/><em>目に休息を。</em></h1>
-            <p>作業中の瞬きと画面との距離を、<br/>ミーアキャットがそっと見守ります。</p>
-            <a className="btn" href="#web-demo">60秒で目の使い方をチェック <span aria-hidden="true">↓</span></a>
+            <p>目の負担を測り、自然な区切りで休憩を届けるアプリ。<br/>ミーアキャットがそっと見守ります。</p>
+            <div className="row">
+              <a className="btn" href="#web-demo">60秒で目の使い方をチェック <span aria-hidden="true">↓</span></a>
+              <a className="btn btn-ghost" href="#concept">コンセプトムービーを見る</a>
+            </div>
           </div>
           <HeroArt />
         </div>
@@ -52,11 +59,17 @@ export default function App() {
         </svg>
       </header>
       <main className="wrap">
+        <Problem />
+        <Concept />
+        <HowItWorks />
         <LiveDemo />
+        <Craft />
+        <CardMaker />
         <section id="app">
-          <div className="label">MAC &amp; IPHONE</div>
-          <h2>いつもの作業にも、Bl!nkを。</h2>
-          <p>瞬きが減ったときや、画面に近づきすぎたときにお知らせします。</p>
+          <img className="closing-friend" src="/assets/meerkat-stand.png" alt="" width="560" height="725" loading="lazy" />
+          <div className="label">MAC・IPHONE・APPLE WATCH</div>
+          <h2>目からのSOSを、<br className="mobile-break" />休むきっかけに。</h2>
+          <p>一人ひとりに合った、休憩タイミングの最適化へ。</p>
           {TESTFLIGHT_URL ? (
             <>
               <a className="btn" href={TESTFLIGHT_URL} target="_blank" rel="noopener noreferrer">TestFlightで体験する ↗</a>
@@ -65,7 +78,7 @@ export default function App() {
           ) : <p className="availability">TestFlight版は準備中です</p>}
         </section>
       </main>
-      <footer><Brand /></footer>
+      <footer><Brand /><small>P2HACKS 2026 ／ 轟創「Bl!nk」</small></footer>
     </>
   );
 }
