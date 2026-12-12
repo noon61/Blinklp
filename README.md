@@ -1,0 +1,43 @@
+# Bl!nk LP（React + Vite + TypeScript）
+
+ブラウザのカメラで「瞬き」と「画面との距離」を計測するライブデモ付きLP。
+映像の処理はすべてブラウザ内（MediaPipe Face Landmarker / WASM）で行い、サーバーには送信しません。
+
+## 使い方
+
+```bash
+npm install
+npm run dev      # http://localhost:5173 （カメラは localhost か https でのみ動作）
+npm test         # 判定ロジックのテスト
+npm run build    # dist/ に出力（型チェック込み）
+```
+
+## Vercel へのデプロイ
+
+リポジトリをインポートするだけで動きます（`vercel.json` に設定済み：Vite / `npm run build` / `dist`）。
+
+| 環境変数 | 用途 | 必須 |
+| --- | --- | --- |
+| `VITE_TESTFLIGHT_URL` | TestFlight のパブリックリンク。未設定の間はボタンが「準備中」表示 | 任意 |
+| `SITE_URL` | OG画像の絶対URLに使う公開URL。Vercel では未設定でも本番ドメインを自動で使用 | 任意 |
+| `VITE_FACE_MODEL_URL` | 顔検出モデル（face_landmarker.task）を自前ホストする場合のURL | 任意 |
+
+顔検出モデルは既定で Google の配布元（storage.googleapis.com）から読み込みます。
+外部への通信を無くしたい場合は、`face_landmarker.task` を `public/models/` に置き、
+`VITE_FACE_MODEL_URL=/models/face_landmarker.task` を設定してください。WASM ランタイムは最初から同梱されます。
+
+## 構成
+
+```
+src/tracking/     UIに依存しない計測モジュール
+  session.ts        瞬き判定・距離の平滑化・60秒の採点（元 rank.mjs）
+  distance.ts       虹彩サイズ → 距離(cm) の推定と補正
+  faceTracker.ts    カメラ制御と MediaPipe の計測ループ
+  monitor.ts        リアルタイム表示値とミーアキャットの気分
+  simulator.ts      カメラなしプレビュー用のダミー信号
+src/hooks/useBlinkDemo.ts   上記を React の状態につなぐ
+src/components/   LiveDemo / Meerkat / Quiz / RecordDialog
+scripts/          copy-wasm.mjs（WASM同梱）, og-pages.mjs（ランク別OGページ生成）
+```
+
+閾値はすべて `src/tracking/session.ts` の先頭に定数としてまとめてあります。

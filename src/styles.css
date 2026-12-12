@@ -1,0 +1,147 @@
+/* 元LPの配色・書体をそのまま引き継ぎ、CSS変数で管理 */
+:root {
+  --bg: #f5f5f7;
+  --panel: #ffffff;
+  --ink: #292638;
+  --sub: #6d6b7e;
+  --accent: #7d5ecc;
+  --accent-soft: #e3d9fa;
+  --warn: #c93a5c;
+  --warn-bg: #f7d6e3;
+  --line: #e2e0eb;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 960px; margin: 0 auto; padding: 32px 16px 80px; }
+section { margin-bottom: 48px; }
+h1 { font-size: 2rem; margin: 0 0 8px; }
+h2 { font-size: 1.35rem; margin: 0 0 12px; }
+h3 { font-size: 1.05rem; margin: 0 0 8px; }
+a { color: var(--accent); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 24px; }
+.lead { color: var(--sub); margin: 0 0 24px; }
+.note { font-size: 0.82rem; color: var(--sub); margin: 10px 0 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; border: 0; border-radius: 999px;
+  background: var(--accent); color: #fff;
+  font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.btn:disabled, .btn.is-disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 400; }
+.btn-ghost:not(:disabled):hover { background: var(--accent-soft); }
+.btn-small { padding: 6px 12px; font-size: 0.82rem; }
+.btn:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ▼ ヒーロー */
+.steps {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+  margin: 16px 0 0; padding: 0; list-style: none;
+}
+.steps li { background: var(--bg); border-radius: 12px; padding: 12px 14px; font-size: 0.9rem; }
+.device-note { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); font-size: 0.88rem; }
+.placeholder-slot { border: 2px dashed var(--line); border-radius: 16px; padding: 28px; text-align: center; color: var(--sub); }
+
+/* ▼ ライブデモ */
+.demo-stage { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; margin-top: 20px; }
+.demo-main, .demo-side { min-width: 0; display: grid; gap: 14px; }
+@media (max-width: 760px) {
+  .demo-stage { grid-template-columns: 1fr; }
+  .demo-side { order: -1; } /* スマホではミーアキャットと数値を先に見せる */
+}
+
+.cam-wrap {
+  position: relative; border-radius: 16px; overflow: hidden; background: #14121d;
+  aspect-ratio: 4 / 3; display: grid; place-items: center; color: #fff;
+}
+.cam-wrap.is-mini { max-width: 200px; }
+.cam-wrap video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.cam-placeholder { position: relative; text-align: center; padding: 16px; font-size: 0.9rem; color: #d6d3e6; }
+
+.quiz pre {
+  background: #242133; color: #faf8ff; padding: 18px; border-radius: 14px; margin: 0 0 12px;
+  white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7;
+}
+.quiz .btn { flex: 1; padding: 12px; }
+.quiz-feedback { min-height: 1.6em; margin: 10px 0 0; }
+.rank-title { font-size: 1.6rem; color: var(--accent); }
+.summary p { margin: 0 0 12px; }
+.promo { text-align: center; border-top: 1px solid var(--line); padding-top: 14px; }
+.promo p { margin: 0 0 6px; }
+
+.status-banner { padding: 12px 14px; border-radius: 12px; background: var(--bg); font-weight: 700; font-size: 0.92rem; min-height: 3.2em; }
+.status-banner.is-warn { background: var(--warn-bg); color: var(--warn); }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.stats > div { background: var(--bg); border-radius: 12px; padding: 10px 14px; }
+.stats dt { font-size: 0.78rem; color: var(--sub); }
+.stats dd { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.stats small { font-size: 0.78rem; font-weight: 400; color: var(--sub); margin-left: 4px; }
+.stats .is-warn { background: var(--warn-bg); }
+.stats .is-warn dd { color: var(--warn); }
+
+.cal-box { border-top: 1px solid var(--line); padding-top: 12px; font-size: 0.85rem; }
+.cal-box .row { margin-top: 6px; }
+input[type="number"] { width: 72px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+
+/* ▼ ミーアキャット */
+.meerkat { display: grid; justify-items: center; gap: 4px; }
+.meerkat-bubble {
+  position: relative; margin: 0; padding: 8px 14px; border-radius: 14px;
+  background: var(--accent-soft); font-size: 0.9rem; font-weight: 700; text-align: center;
+}
+.meerkat-bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px;
+  background: inherit; transform: translateX(-50%) rotate(45deg);
+}
+.mood-near .meerkat-bubble, .mood-dry .meerkat-bubble { background: var(--warn-bg); color: var(--warn); }
+.meerkat-body { position: relative; width: min(100%, 220px); transition: transform 0.35s ease, filter 0.35s ease; }
+.meerkat-body img { display: block; width: 100%; height: auto; }
+/* 目の位置は meerkat.png（512px四方）の実測値から */
+.eyelid {
+  position: absolute; top: 30.5%; width: 10%; aspect-ratio: 1; border-radius: 50%;
+  background: #fbe6d3; border-bottom: 3px solid #4a3a33;
+  transform: translate(-50%, -50%) scaleY(0); transform-origin: 50% 0; transition: transform 0.06s linear;
+}
+.eyelid.left { left: 41.4%; }
+.eyelid.right { left: 63.5%; }
+.eyelid.is-closed { transform: translate(-50%, -50%) scaleY(1); }
+.meerkat-badge {
+  position: absolute; top: 2%; right: 4%; width: 52px; height: 52px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 8px #29263822; display: grid; place-items: center; font-size: 30px;
+}
+.mood-idle .meerkat-body { animation: breathe 4s ease-in-out infinite; }
+.mood-searching .meerkat-body { animation: look 2.4s ease-in-out infinite; opacity: 0.75; }
+.mood-happy .meerkat-body { animation: hop 0.5s ease-out; }
+.mood-near .meerkat-body { transform: scale(1.14); animation: shiver 0.3s linear infinite; }
+.mood-dry .meerkat-body { filter: saturate(0.55); animation: droop 2s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.02); } }
+@keyframes look { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes hop { 40% { transform: translateY(-12px); } }
+@keyframes shiver { 25% { transform: scale(1.14) translateX(-2px); } 75% { transform: scale(1.14) translateX(2px); } }
+@keyframes droop { 50% { transform: translateY(4px) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .meerkat-body { animation: none !important; }
+}
+
+/* ▼ 記録カードのダイアログ */
+.card-dialog {
+  margin: auto; width: min(92vw, 620px); border: 0; border-radius: 20px; padding: 22px;
+  color: var(--ink); text-align: center;
+}
+.card-dialog::backdrop { background: #17132988; }
+.card-dialog form { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.card-dialog h2 { font-size: 1.1rem; margin: 0; }
+.card-dialog form button { border: none; background: transparent; color: var(--sub); font-size: 26px; cursor: pointer; width: 40px; height: 40px; }
+.card-dialog img { width: 100%; border-radius: 16px; margin-bottom: 12px; }
+.card-dialog .btn { width: 100%; }
+.card-dialog .post-x { display: inline-block; margin-top: 14px; font-size: 0.9rem; }
