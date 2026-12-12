@@ -62,10 +62,10 @@ export default function App() {
         </svg>
       </header>
       <main className="wrap">
+        <LiveDemo onResult={setResult} />
         <Problem />
         <Concept />
         <HowItWorks />
-        <LiveDemo onResult={setResult} />
         <Craft />
         <CardMaker result={result} />
         <section id="app">
